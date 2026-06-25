@@ -1,0 +1,10 @@
+{
+  "name": "Field Invoice",
+  "short_name": "Field Invoice",
+  "description": "Bill wedding clients from the field in 30 seconds",
+  "start_url": "/new.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait"
+}

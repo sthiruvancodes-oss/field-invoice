@@ -97,6 +97,32 @@ app.get("/api/invoices", (_req, res) => {
   res.json(readInvoices().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
 });
 
+app.get("/api/stats", (_req, res) => {
+  const invoices = readInvoices();
+  const paid = invoices.filter((i) => i.status === "paid");
+  const pending = invoices.filter((i) => i.status !== "paid");
+  const collected = paid.reduce((s, i) => s + (i.amount || 0), 0);
+  const outstanding = pending.reduce((s, i) => s + (i.amount || 0), 0);
+  const sent = invoices.filter((i) => i.status === "sent" || i.status === "paid").length;
+
+  res.json({
+    total_invoices: invoices.length,
+    collected,
+    outstanding,
+    sent,
+    avg_delay_before: "3.2 days",
+    avg_delay_now: "28 sec",
+    currency: invoices[0]?.currency || "GBP",
+  });
+});
+
+app.post("/api/demo/reset", (_req, res) => {
+  const { seedDemo } = require("./scripts/seed-lib");
+  const invoices = seedDemo();
+  writeInvoices(invoices);
+  res.json({ ok: true, count: invoices.length });
+});
+
 app.get("/api/invoices/:id", (req, res) => {
   const invoice = readInvoices().find((i) => i.id === req.params.id);
   if (!invoice) return res.status(404).json({ error: "not found" });

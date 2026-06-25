@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
   <title>New Invoice — Field Invoice</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -156,6 +157,41 @@
       display: none;
     }
     .error.show { display: block; }
+    .wa-chat {
+      background: #0b141a;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 20px;
+      border: 1px solid #1f2c34;
+    }
+    .wa-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px; padding-bottom: 10px;
+      border-bottom: 1px solid #1f2c34;
+    }
+    .wa-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+    }
+    .wa-name { font-weight: 700; font-size: 0.9rem; }
+    .wa-sub { font-size: 0.7rem; color: #8696a0; }
+    .wa-bubble {
+      background: #005c4b;
+      border-radius: 8px 8px 8px 0;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      max-width: 92%;
+      margin-left: auto;
+      color: #e9edef;
+    }
+    .wa-time { font-size: 0.65rem; color: #8696a0; text-align: right; margin-top: 4px; }
+    .wa-label {
+      font-size: 0.7rem; color: #64748b; text-align: center;
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
   </style>
 </head>
 <body>
@@ -163,7 +199,22 @@
     <a class="back" href="/">← Invoices</a>
   </div>
   <h1>New client invoice</h1>
-  <p class="sub">30 seconds between shots — bill the couple now</p>
+  <p class="sub">Matt just closed this deal — bill them now</p>
+
+  <div class="wa-label">Just happened on WhatsApp</div>
+  <div class="wa-chat">
+    <div class="wa-header">
+      <div class="wa-avatar">SJ</div>
+      <div>
+        <div class="wa-name">Sarah & James</div>
+        <div class="wa-sub">online</div>
+      </div>
+    </div>
+    <div class="wa-bubble">
+      Yes! Let's do the Gold package — £2400 total. Happy to pay the £600 deposit today if you can send a link? 💍
+      <div class="wa-time">2:47 PM</div>
+    </div>
+  </div>
 
   <div id="formWrap" class="form-wrap">
     <form id="invoiceForm">
@@ -224,7 +275,7 @@
     <div class="success-actions">
       <a id="btnWa" class="btn-wa" href="#" target="_blank">Send WhatsApp</a>
       <a id="btnSms" class="btn-sms" href="#">Send SMS</a>
-      <a class="btn-dash" href="/">View all invoices</a>
+      <a id="btnDash" class="btn-dash" href="/">View all invoices</a>
     </div>
   </div>
 
@@ -344,6 +395,8 @@
         const msg = invoice.client_message;
         document.getElementById("btnWa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
         document.getElementById("btnSms").href = "sms:&body=" + encodeURIComponent(msg);
+
+        document.getElementById("btnDash").href = "/?new=" + invoice.id;
 
         document.getElementById("btnWa").addEventListener("click", () => markSent(invoice.id));
         document.getElementById("btnSms").addEventListener("click", () => markSent(invoice.id));

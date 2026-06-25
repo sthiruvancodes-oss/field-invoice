@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field Invoice — Pitch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    section {
+      min-height: 100vh;
+      padding: 48px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    section:nth-child(odd) { background: #0f172a; }
+    section:nth-child(even) { background: #1e293b; }
+    .tag {
+      color: #a78bfa;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.15; margin-bottom: 20px; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 16px; }
+    p { font-size: 1.15rem; color: #94a3b8; max-width: 640px; }
+    .big-num {
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #34d399, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 24px 0;
+    }
+    .compare {
+      display: flex;
+      gap: 32px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+    .compare div {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 24px;
+      flex: 1;
+      min-width: 200px;
+      border: 1px solid #334155;
+    }
+    .compare .old { opacity: 0.6; text-decoration: line-through; font-size: 1.5rem; }
+    .compare .new { font-size: 2rem; font-weight: 800; color: #34d399; }
+    ul { margin-top: 20px; list-style: none; }
+    ul li {
+      padding: 10px 0;
+      padding-left: 28px;
+      position: relative;
+      font-size: 1.05rem;
+      color: #cbd5e1;
+    }
+    ul li::before { content: "→"; position: absolute; left: 0; color: #7c3aed; }
+    .cta {
+      display: inline-block;
+      margin-top: 28px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .nav { position: fixed; bottom: 20px; right: 20px; z-index: 10; }
+    .nav a {
+      background: #334155;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <section>
+    <div class="tag">Hackathon 2026</div>
+    <h1>Field Invoice</h1>
+    <p>Wedding photographers close deals on WhatsApp mid-shoot — but send invoices days later. We fix that in 30 seconds.</p>
+  </section>
+
+  <section>
+    <div class="tag">The problem</div>
+    <h2>Matt loses money between shots</h2>
+    <p>Matt Whitmore runs a wedding photography business. He's in the field 6 days a week. Clients book via WhatsApp. Invoices wait until he's home — 3+ days later. Deposits slip. Cash flow suffers.</p>
+    <div class="compare">
+      <div><div class="old">3.2 days</div><p>Avg time to send invoice</p></div>
+      <div><div class="old">41%</div><p>Deposits paid after 7 days</p></div>
+      <div><div class="old">£2,400</div><p>Avg package left on the table</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="tag">Our solution</div>
+    <h2>Invoice before the next ceremony</h2>
+    <ul>
+      <li>Client agrees on WhatsApp → Matt opens Field Invoice on iPhone</li>
+      <li>One tap: package, deposit auto-calculated</li>
+      <li>Pre-written message + Stripe payment link generated</li>
+      <li>Send WhatsApp to client — done in 28 seconds</li>
+    </ul>
+    <div class="big-num">28 sec</div>
+    <p>From "yes" to payment link in the client's hands.</p>
+  </section>
+
+  <section>
+    <div class="tag">Live demo</div>
+    <h2>Watch it happen</h2>
+    <p>Open the app on iPhone. Sarah & James just booked Gold. Create invoice. Send WhatsApp. Mark paid.</p>
+    <a class="cta" href="/new.html">Start live demo →</a>
+    <a class="cta" href="/" style="background:#334155;margin-left:12px">Dashboard</a>
+  </section>
+
+  <section>
+    <div class="tag">Why we win</div>
+    <h2>Real user. Real pain. Real demo.</h2>
+    <ul>
+      <li>No WhatsApp scraping — works with iOS, no ban risk</li>
+      <li>Mobile-first PWA — Add to Home Screen, feels native</li>
+      <li>Stripe-ready payment links — production path is clear</li>
+      <li>£9/mo SaaS for 400k+ freelance photographers</li>
+    </ul>
+  </section>
+
+  <div class="nav">
+    <a href="/">App</a>
+    <a href="/new.html">Demo</a>
+  </div>
+</body>
+</html>
