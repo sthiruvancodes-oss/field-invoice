@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Field Invoice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; }
+    .badge {
+      background: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .summary {
+      background: linear-gradient(135deg, #4c1d95, #1e3a5f);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .summary .total { font-size: 2rem; font-weight: 800; }
+    .summary .label { opacity: 0.8; font-size: 0.85rem; }
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .client { font-weight: 700; font-size: 1.05rem; }
+    .amount { font-weight: 800; color: #34d399; font-size: 1.1rem; }
+    .meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.5; }
+    .message {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, a.btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn-sms { background: #059669; color: white; flex: 1; }
+    .btn-wa { background: #25d366; color: white; flex: 1; }
+    .btn-sent { background: #475569; color: white; }
+    .btn-paid { background: #2563eb; color: white; }
+    .status-sent { border-color: #059669; }
+    .status-paid { border-color: #2563eb; opacity: 0.85; }
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: #64748b;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .pill-deposit { background: #4c1d95; }
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 16px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 14px 20px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45);
+      z-index: 10;
+    }
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      padding: 12px 16px 72px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Field Invoice 📷</h1>
+    <span class="badge" id="count">0 to send</span>
+  </header>
+
+  <div class="summary">
+    <div class="label">Outstanding client invoices</div>
+    <div class="total" id="pendingTotal">£0</div>
+  </div>
+
+  <div id="list"></div>
+
+  <a class="fab" href="/new.html">+ New invoice</a>
+
+  <footer>Tap + New invoice · or use iPhone Shortcut</footer>
+
+  <script>
+    const listEl = document.getElementById("list");
+    const countEl = document.getElementById("count");
+    const totalEl = document.getElementById("pendingTotal");
+
+    function fmt(amount, currency) {
+      if (amount == null) return "—";
+      const sym = currency === "USD" ? "$" : currency === "EUR" ? "€" : "£";
+      return sym + amount.toFixed(2);
+    }
+
+    function waLink(msg) {
+      return "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+
+    function smsLink(msg) {
+      return "sms:&body=" + encodeURIComponent(msg);
+    }
+
+    function esc(s) {
+      return s.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function render(invoices) {
+      const drafts = invoices.filter(i => i.status === "draft" || i.status === "sent");
+      const unpaid = invoices.filter(i => i.status !== "paid");
+      const sum = unpaid.reduce((s, i) => s + (i.amount || 0), 0);
+      countEl.textContent = drafts.filter(i => i.status === "draft").length + " to send";
+      totalEl.textContent = fmt(sum, invoices[0]?.currency || "GBP");
+
+      if (!invoices.length) {
+        listEl.innerHTML = '<div class="empty"><p>No client invoices yet.</p><p style="margin-top:12px"><a href="/new.html" style="color:#a78bfa;font-weight:600">+ Create first invoice</a></p></div>';
+        return;
+      }
+
+      listEl.innerHTML = invoices.map(inv => {
+        const msg = inv.client_message || "";
+        const typePill = `<span class="pill pill-deposit">${inv.invoice_type || "invoice"}</span>`;
+        const actions = inv.status !== "paid" ? `
+          <div class="actions">
+            <a class="btn btn-sms" href="${smsLink(msg)}" onclick="markSent('${inv.id}')">Send SMS</a>
+            <a class="btn btn-wa" href="${waLink(msg)}" target="_blank" onclick="markSent('${inv.id}')">Send WhatsApp</a>
+            <button class="btn-sent" onclick="setStatus('${inv.id}','sent')">Mark sent</button>
+            <button class="btn-paid" onclick="setStatus('${inv.id}','paid')">Mark paid</button>
+          </div>
+        ` : `<div class="meta">Paid ✓</div>`;
+
+        return `
+          <div class="card status-${inv.status}">
+            <div class="card-header">
+              <span class="client">${inv.client_name}${typePill}</span>
+              <span class="amount">${fmt(inv.amount, inv.currency)}</span>
+            </div>
+            <div class="meta">
+              ${inv.wedding_date ? "Wedding: " + inv.wedding_date + "<br>" : ""}
+              ${inv.package ? "Package: " + inv.package + " · Total " + fmt(inv.total, inv.currency) + "<br>" : ""}
+              ${inv.reference} · ${inv.status}
+            </div>
+            <div class="message">${msg}</div>
+            ${actions}
+          </div>`;
+      }).join("");
+    }
+
+    async function setStatus(id, status) {
+      await fetch("/api/invoices/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      load();
+    }
+
+    function markSent(id) {
+      setTimeout(() => setStatus(id, "sent"), 500);
+    }
+
+    async function load() {
+      const res = await fetch("/api/invoices");
+      render(await res.json());
+    }
+
+    load();
+    setInterval(load, 3000);
+  </script>
+</body>
+</html>

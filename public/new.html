@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>New Invoice — Field Invoice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 100px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .back {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
+    .sub { color: #64748b; font-size: 0.85rem; margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .field { margin-bottom: 18px; }
+    input, select {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #f1f5f9;
+      font-size: 1rem;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: #4c1d95;
+      border-color: #7c3aed;
+      color: white;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .preview {
+      background: linear-gradient(135deg, #1e3a5f, #312e81);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 20px 0;
+    }
+    .preview-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+    .preview-msg {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .preview-amt {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 12px;
+      color: #34d399;
+    }
+    .submit {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px;
+      background: linear-gradient(transparent, #0f172a 30%);
+    }
+    .submit button {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit button:disabled { opacity: 0.5; }
+    .success {
+      display: none;
+      text-align: center;
+      padding: 24px 0;
+    }
+    .success.show { display: block; }
+    .success-icon { font-size: 3rem; margin-bottom: 12px; }
+    .success h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .success p { color: #94a3b8; margin-bottom: 24px; font-size: 0.9rem; }
+    .success-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .success-actions a, .success-actions button {
+      display: block;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-wa { background: #25d366; color: white; }
+    .btn-sms { background: #059669; color: white; }
+    .btn-dash { background: #334155; color: white; }
+    .form-wrap.hidden { display: none; }
+    .error {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-top: 6px;
+      display: none;
+    }
+    .error.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="/">← Invoices</a>
+  </div>
+  <h1>New client invoice</h1>
+  <p class="sub">30 seconds between shots — bill the couple now</p>
+
+  <div id="formWrap" class="form-wrap">
+    <form id="invoiceForm">
+      <div class="field">
+        <label>Couple / client name</label>
+        <input type="text" id="client_name" placeholder="Sarah & James" required autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label>Wedding date</label>
+        <input type="date" id="wedding_date" required />
+      </div>
+
+      <div class="field">
+        <label>Package</label>
+        <div class="chips" id="packages">
+          <span class="chip" data-pkg="Gold" data-price="2400">Gold £2400</span>
+          <span class="chip" data-pkg="Silver" data-price="1800">Silver £1800</span>
+          <span class="chip" data-pkg="Bronze" data-price="1200">Bronze £1200</span>
+          <span class="chip" data-pkg="Full Day" data-price="3200">Full Day £3200</span>
+          <span class="chip" data-pkg="Half Day" data-price="1500">Half Day £1500</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Package total</label>
+          <input type="number" id="total" placeholder="2400" min="1" step="1" required />
+        </div>
+        <div class="field">
+          <label>Invoice type</label>
+          <select id="invoice_type">
+            <option value="deposit">Deposit</option>
+            <option value="balance">Balance</option>
+            <option value="full">Full payment</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Amount to bill now</label>
+        <input type="number" id="amount" placeholder="600" min="1" step="1" required />
+        <p class="error" id="amountError">Enter a valid amount</p>
+      </div>
+
+      <div class="preview">
+        <div class="preview-label">Client will receive</div>
+        <div class="preview-msg" id="previewMsg">Fill in the form to preview…</div>
+        <div class="preview-amt" id="previewAmt">£0</div>
+      </div>
+    </form>
+  </div>
+
+  <div id="success" class="success">
+    <div class="success-icon">✓</div>
+    <h2>Invoice ready</h2>
+    <p id="successSub">Send to client now — takes one tap</p>
+    <div class="success-actions">
+      <a id="btnWa" class="btn-wa" href="#" target="_blank">Send WhatsApp</a>
+      <a id="btnSms" class="btn-sms" href="#">Send SMS</a>
+      <a class="btn-dash" href="/">View all invoices</a>
+    </div>
+  </div>
+
+  <div class="submit" id="submitBar">
+    <button type="submit" form="invoiceForm" id="submitBtn">Create invoice</button>
+  </div>
+
+  <script>
+    const PRESETS = { Gold: 2400, Silver: 1800, Bronze: 1200, "Full Day": 3200, "Half Day": 1500 };
+    const DEPOSIT_RATE = 0.25;
+
+    const form = document.getElementById("invoiceForm");
+    const clientInput = document.getElementById("client_name");
+    const dateInput = document.getElementById("wedding_date");
+    const totalInput = document.getElementById("total");
+    const amountInput = document.getElementById("amount");
+    const typeSelect = document.getElementById("invoice_type");
+    const previewMsg = document.getElementById("previewMsg");
+    const previewAmt = document.getElementById("previewAmt");
+    let selectedPackage = null;
+
+    // Default wedding date ~3 months out for demo polish
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    dateInput.value = d.toISOString().slice(0, 10);
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedPackage = chip.dataset.pkg;
+        const price = Number(chip.dataset.price);
+        totalInput.value = price;
+        updateAmountFromType();
+        updatePreview();
+      });
+    });
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const [y, m, day] = iso.split("-");
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${Number(day)} ${months[Number(m) - 1]} ${y}`;
+    }
+
+    function fmtAmt(n) {
+      return "£" + (Number(n) || 0).toFixed(0);
+    }
+
+    function updateAmountFromType() {
+      const total = Number(totalInput.value) || 0;
+      const type = typeSelect.value;
+      if (type === "deposit") amountInput.value = Math.round(total * DEPOSIT_RATE) || "";
+      else if (type === "full") amountInput.value = total || "";
+      else if (type === "balance") amountInput.value = Math.round(total * (1 - DEPOSIT_RATE)) || "";
+    }
+
+    function updatePreview() {
+      const name = clientInput.value.trim() || "Client";
+      const date = fmtDate(dateInput.value);
+      const amt = Number(amountInput.value) || 0;
+      const type = typeSelect.value;
+      const label = type === "deposit" ? "deposit" : type === "balance" ? "balance" : "invoice";
+
+      previewMsg.textContent =
+        `Hi ${name}! Thanks for booking your wedding photography` +
+        (date ? ` on ${date}` : "") +
+        `. Here's your ${label} for ${fmtAmt(amt)} — Matt`;
+      previewAmt.textContent = fmtAmt(amt);
+    }
+
+    typeSelect.addEventListener("change", () => { updateAmountFromType(); updatePreview(); });
+    [clientInput, dateInput, totalInput, amountInput].forEach(el => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    // Demo defaults for pitch
+    clientInput.value = "Sarah & James";
+    document.querySelector('[data-pkg="Gold"]').click();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = Number(amountInput.value);
+      if (!amount || amount <= 0) {
+        document.getElementById("amountError").classList.add("show");
+        return;
+      }
+      document.getElementById("amountError").classList.remove("show");
+      document.getElementById("submitBtn").disabled = true;
+      document.getElementById("submitBtn").textContent = "Creating…";
+
+      const body = {
+        client_name: clientInput.value.trim(),
+        wedding_date: fmtDate(dateInput.value),
+        package: selectedPackage,
+        total: Number(totalInput.value),
+        amount,
+        invoice_type: typeSelect.value,
+        currency: "GBP",
+      };
+
+      try {
+        const res = await fetch("/api/invoices", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const invoice = await res.json();
+        if (!res.ok) throw new Error(invoice.error || "Failed");
+
+        document.getElementById("formWrap").classList.add("hidden");
+        document.getElementById("submitBar").style.display = "none";
+        document.getElementById("success").classList.add("show");
+        document.getElementById("successSub").textContent =
+          `${invoice.reference} · ${fmtAmt(invoice.amount)} ${invoice.invoice_type} for ${invoice.client_name}`;
+
+        const msg = invoice.client_message;
+        document.getElementById("btnWa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+        document.getElementById("btnSms").href = "sms:&body=" + encodeURIComponent(msg);
+
+        document.getElementById("btnWa").addEventListener("click", () => markSent(invoice.id));
+        document.getElementById("btnSms").addEventListener("click", () => markSent(invoice.id));
+      } catch (err) {
+        alert(err.message);
+        document.getElementById("submitBtn").disabled = false;
+        document.getElementById("submitBtn").textContent = "Create invoice";
+      }
+    });
+
+    async function markSent(id) {
+      await fetch("/api/invoices/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "sent" }),
+      });
+    }
+
+    updatePreview();
+  </script>
+</body>
+</html>
