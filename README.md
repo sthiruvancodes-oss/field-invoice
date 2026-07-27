@@ -40,7 +40,7 @@ Field Invoice turns that WhatsApp message into a sent invoice + payment link + w
 - **Payments:** Simulated Stripe payment links (swap for the real Stripe API in v2)
 - **Photos:** Placeholder gallery images, watermark overlay is pure CSS
 
-Built entirely with [Cursor](https://cursor.com).
+Built with the assistance of Cursor, my own knowledge, and one contributor from the Hackathon. 
 
 ## Run it locally
 
