@@ -2,7 +2,7 @@
 
 **Bill wedding clients from the field — in 28 seconds, not 3.2 days.**
 
-Built in 90 minutes at a Cursor hackathon (June 25, 2026). The problem: wedding photographers close bookings mid-shoot over WhatsApp ("Yes! Let's do the Gold package, £2400 total, happy to pay the deposit today") — then the actual invoice doesn't go out for days because they're on their feet at a wedding, not at a desk.
+Built in 90 minutes at a Cursor hackathon (June 25, 2026). The problem: wedding photographers close bookings mid-shoot over WhatsApp ("Yes! Let's do the Gold package, £2400 total, happy to pay the deposit today") and then the actual invoice doesn't go out for days because they're on their feet at a wedding, not at a desk.
 
 Field Invoice turns that WhatsApp message into a sent invoice + payment link + watermarked client gallery before the ceremony's over.
 
@@ -12,8 +12,8 @@ Field Invoice turns that WhatsApp message into a sent invoice + payment link + w
 
 | Flow | What happens |
 |------|---------------|
-| **Pick a package** | `/new.html` — tap Bronze → Platinum, deposit auto-calculates, live preview of the exact message the client will receive |
-| **Or just talk to it** | `/agent.html` — type or speak "Invoice Sarah & James, Gold package, deposit" and the AI agent parses it, creates the invoice, and drafts the message |
+| **Pick a package** | `/new.html` tap Bronze → Platinum, deposit auto-calculates, live preview of the exact message the client will receive |
+| **Or just talk to it** | `/agent.html` type or speak "Invoice Sarah & James, Gold package, deposit" and the AI agent parses it, creates the invoice, and drafts the message |
 | **Send in one tap** | WhatsApp / SMS deep link pre-filled with the invoice + payment link + gallery link |
 | **Client sees a locked gallery** | Watermarked preview unlocks in full once they pay |
 | **Track it all** | Dashboard shows collected / outstanding / sent, with confetti on "Mark paid" |
@@ -36,7 +36,7 @@ Field Invoice turns that WhatsApp message into a sent invoice + payment link + w
 - **Backend:** Node.js + Express, JSON-file persistence (no DB needed for the demo)
 - **Frontend:** Hand-written HTML/CSS/JS, no framework — installable PWA
 - **AI parsing:** OpenAI (`gpt-4o-mini`) extracts client/date/package/amount from free text, with a local regex fallback when no API key is set
-- **Delivery:** WhatsApp (`wa.me`) and SMS deep links — no SMS gateway needed
+- **Delivery:** WhatsApp (`wa.me`) and SMS deep links, no SMS gateway needed
 - **Payments:** Simulated Stripe payment links (swap for the real Stripe API in v2)
 - **Photos:** Placeholder gallery images, watermark overlay is pure CSS
 
@@ -73,7 +73,7 @@ Pipe-separated: **client | wedding date | package | total | deposit amount**
 2. **Get Contents of URL** → POST `https://YOUR-NGROK/api/ingest/booking`
    - Header: `Authorization: Bearer demo-secret`
    - Body: `{ "text": "[Clipboard]", "source": "shortcut" }`
-3. **Show Notification** → "Invoice ready — open dashboard"
+3. **Show Notification** → "Invoice ready, open dashboard"
 4. Add to **Home Screen**
 
 ## API
