@@ -4,152 +4,245 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Field Invoice" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#faf6f0" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
   <title>Field Invoice — Matt Whitmore Photography</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      min-height: 100vh;
-      padding: 16px;
-      padding-bottom: 100px;
+    header { margin-bottom: 18px; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; }
+    .head-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; }
+    h1 {
+      font-family: var(--serif);
+      font-size: 2.4rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.01em;
     }
-    header { margin-bottom: 16px; }
-    .brand { font-size: 0.75rem; color: #a78bfa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
-    .head-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-    h1 { font-size: 1.35rem; font-weight: 800; }
-    .badge { background: #334155; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
     .impact {
-      background: linear-gradient(135deg, #065f46, #1e3a5f);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      box-shadow: var(--shadow-sm);
     }
-    .impact strong { color: #34d399; font-size: 1rem; }
-    .impact .before { color: #94a3b8; text-decoration: line-through; margin-right: 6px; }
+    .impact .impact-lbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-faint); font-weight: 600; }
+    .impact .impact-val { font-family: var(--serif); font-size: 1.05rem; display: flex; align-items: baseline; gap: 8px; }
+    .impact strong { color: var(--rose-deep); font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+    .impact .before { color: var(--ink-faint); text-decoration: line-through; font-style: italic; }
+
     .stats {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 16px;
     }
     .stat {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 12px 10px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 10px 13px;
       text-align: center;
-      border: 1px solid #334155;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
     }
-    .stat-val { font-size: 1.1rem; font-weight: 800; color: #34d399; }
-    .stat-val.blue { color: #60a5fa; }
-    .stat-val.purple { color: #c4b5fd; }
-    .stat-lbl { font-size: 0.65rem; color: #64748b; margin-top: 4px; text-transform: uppercase; }
+    .stat-val { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; color: var(--ink); line-height: 1; }
+    .stat-val.blue { color: var(--rose-deep); }
+    .stat-val.purple { color: var(--gold); }
+    .stat-lbl { font-size: 0.58rem; color: var(--ink-faint); margin-top: 7px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600; }
+
     .summary {
-      background: linear-gradient(135deg, #4c1d95, #1e3a5f);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(150deg, #322b26, #4a3d34);
+      color: var(--ivory);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
     }
-    .summary .total { font-size: 2rem; font-weight: 800; }
-    .summary .label { opacity: 0.8; font-size: 0.85rem; }
+    .summary::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(120% 140% at 100% 0%, rgba(201, 166, 107, 0.28), transparent 55%);
+      pointer-events: none;
+    }
+    .summary .label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.18em; opacity: 0.72; }
+    .summary .total { font-family: var(--serif); font-size: 3rem; font-weight: 600; line-height: 1.05; margin-top: 6px; }
+
+    .list-head {
+      display: flex; align-items: center; gap: 14px;
+      margin: 4px 2px 14px;
+    }
+    .list-head .ln { flex: 1; height: 1px; background: var(--line); }
+    .list-head .lt { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--ink-faint); font-weight: 600; }
+
     .card {
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid #334155;
-      transition: border-color 0.3s, box-shadow 0.3s;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
     }
     .card.highlight {
-      border-color: #7c3aed;
-      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.35);
+      border-color: var(--rose);
+      box-shadow: 0 0 0 1px var(--rose), var(--shadow);
     }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-    .client { font-weight: 700; font-size: 1.05rem; }
-    .amount { font-weight: 800; color: #34d399; font-size: 1.1rem; }
-    .meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.5; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+    .client { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.15; }
+    .amount { font-family: var(--serif); font-weight: 600; color: var(--rose-deep); font-size: 1.55rem; white-space: nowrap; }
+    .meta { font-size: 0.78rem; color: var(--ink-soft); margin-bottom: 12px; line-height: 1.55; }
     .message {
-      font-size: 0.8rem; color: #cbd5e1; background: #0f172a;
-      padding: 10px; border-radius: 8px; margin-bottom: 10px;
-      word-break: break-word; line-height: 1.4;
+      font-size: 0.8rem; color: var(--ink-soft); background: var(--surface-2);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 14px;
+      word-break: break-word; line-height: 1.5; border: 1px solid var(--line-soft);
+      font-style: italic;
     }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button, a.btn {
-      border: none; border-radius: 10px; padding: 10px 14px;
-      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      border: none; border-radius: 999px; padding: 11px 15px;
+      font-family: var(--sans); font-weight: 600; font-size: 0.74rem;
+      letter-spacing: 0.05em; cursor: pointer;
       text-decoration: none; display: inline-block; text-align: center;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
     }
-    .btn-sms { background: #059669; color: white; flex: 1; }
-    .btn-wa { background: #25d366; color: white; flex: 1; }
-    .btn-sent { background: #475569; color: white; }
-    .btn-paid { background: #2563eb; color: white; }
-    .status-sent { border-color: #059669; }
-    .status-paid { border-color: #2563eb; opacity: 0.85; }
-    .empty { text-align: center; padding: 48px 16px; color: #64748b; }
+    button:hover, a.btn:hover { transform: translateY(-1px); }
+    .btn-wa { background: var(--wa); color: white; flex: 1; }
+    .btn-sms { background: var(--surface); color: var(--ink); border: 1px solid var(--line); flex: 1; }
+    .btn-sent { background: var(--cream); color: var(--ink-soft); border: 1px solid var(--line); }
+    .btn-paid { background: var(--ink); color: var(--ivory); }
+    .status-sent { border-color: var(--line); }
+    .status-paid { border-left: 3px solid var(--sage); }
+    .empty { text-align: center; padding: 56px 16px; color: var(--ink-faint); }
+    .empty p { font-family: var(--serif); font-size: 1.2rem; font-style: italic; }
     .pill {
-      display: inline-block; font-size: 0.65rem; padding: 2px 8px;
-      border-radius: 999px; background: #334155; margin-left: 6px; text-transform: uppercase;
+      display: inline-block; font-size: 0.54rem; padding: 4px 9px; vertical-align: middle;
+      border-radius: 999px; background: var(--cream); color: var(--ink-soft);
+      margin-left: 8px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+      border: 1px solid var(--line-soft);
     }
-    .pill-deposit { background: #4c1d95; }
-    .pill-paid { background: #065f46; }
+    .pill-deposit { background: var(--rose-tint); color: var(--rose-deep); border-color: transparent; }
+    .pill-paid { background: rgba(127, 143, 118, 0.16); color: var(--sage-deep); border-color: transparent; }
+
+    .pay-row { margin-bottom: 12px; }
+    .pay-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.14em;
+      font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    }
+    .pay-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pay-badge.paid { background: rgba(127, 143, 118, 0.16); color: var(--sage-deep); }
+    .pay-badge.unpaid { background: var(--rose-tint); color: var(--rose-deep); }
+
     .fab {
-      position: fixed; bottom: 20px; right: 16px;
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      color: white; text-decoration: none; font-weight: 700; font-size: 0.95rem;
-      padding: 14px 20px; border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.45); z-index: 10;
+      position: fixed; bottom: 74px; right: 18px;
+      background: var(--ink);
+      color: var(--ivory); text-decoration: none; font-weight: 600; font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 15px 22px; border-radius: 999px;
+      box-shadow: var(--shadow-lg); z-index: 10;
+      transition: transform 0.18s ease;
     }
-    .top-links { display: flex; gap: 12px; margin-bottom: 12px; font-size: 0.75rem; }
-    .top-links a { color: #64748b; text-decoration: none; }
-    .top-links a:hover { color: #a78bfa; }
+    .fab:hover { transform: translateY(-2px); }
+    .fab.agent-fab { right: auto; left: 18px; background: var(--surface); color: var(--rose-deep); border: 1px solid var(--line); }
+
+    .top-links { display: flex; gap: 18px; margin-bottom: 16px; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+    .top-links a { color: var(--ink-faint); text-decoration: none; transition: color 0.2s ease; }
+    .top-links a:hover { color: var(--rose-deep); }
+    .top-links a.lead { color: var(--rose-deep); }
+
     footer {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #1e293b; border-top: 1px solid #334155;
-      padding: 12px 16px 72px; text-align: center; font-size: 0.75rem; color: #64748b;
+      position: fixed; bottom: 60px; left: 0; right: 0;
+      background: transparent; border: none;
+      padding: 0; font-size: 0; color: transparent;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">Matt Whitmore Photography</div>
-    <div class="head-row">
-      <h1>Field Invoice 📷</h1>
+  <header class="rise">
+    <div class="brand-row">
+      <div class="app-brand">Matt Whitmore Photography</div>
       <span class="badge" id="count">0 to send</span>
+    </div>
+    <div class="head-row">
+      <h1>Field Invoice</h1>
     </div>
   </header>
 
   <div class="top-links">
+    <a href="/agent.html" class="lead">AI Agent</a>
+    <a href="/sms.html" class="lead">Text bot</a>
+    <a href="/new.html">New invoice</a>
     <a href="/pitch.html">Pitch deck</a>
     <a href="#" id="resetDemo">Reset demo</a>
   </div>
 
-  <div class="impact">
-    <span>Invoice delay</span>
-    <span><span class="before">3.2 days</span> → <strong>28 sec</strong></span>
+  <a href="/agent.html" class="agent-banner rise">
+    <div>
+      <strong>AI Invoice Agent</strong>
+      <span class="desc">On a shoot? Tell the agent who to bill — no forms needed.</span>
+    </div>
+    <span class="go">Try it</span>
+  </a>
+
+  <div class="impact rise">
+    <span class="impact-lbl">Invoice delay</span>
+    <span class="impact-val"><span class="before">3.2 days</span> → <strong>28 sec</strong></span>
   </div>
 
-  <div class="stats" id="stats">
+  <div class="stats rise" id="stats">
     <div class="stat"><div class="stat-val" id="statCollected">£0</div><div class="stat-lbl">Collected</div></div>
     <div class="stat"><div class="stat-val blue" id="statOutstanding">£0</div><div class="stat-lbl">Outstanding</div></div>
     <div class="stat"><div class="stat-val purple" id="statSent">0</div><div class="stat-lbl">Sent</div></div>
   </div>
 
-  <div class="summary">
+  <div class="summary rise">
     <div class="label">Outstanding client invoices</div>
     <div class="total" id="pendingTotal">£0</div>
   </div>
 
+  <div class="list-head">
+    <span class="lt">Invoices</span>
+    <span class="ln"></span>
+  </div>
+
   <div id="list"></div>
-  <a class="fab" href="/new.html">+ New invoice</a>
-  <footer>Bill clients between shots · Add to Home Screen</footer>
+  <a class="fab" href="/new.html">+ New</a>
+  <a class="fab agent-fab" href="/agent.html">Agent</a>
+
+  <nav class="app-nav">
+    <a href="/" class="active"><span>📋</span>Invoices</a>
+    <a href="/new.html"><span>➕</span>New</a>
+    <a href="/agent.html"><span>🤖</span>Agent</a>
+    <a href="/sms.html"><span>💬</span>Text</a>
+    <a href="/pitch.html"><span>🎯</span>Pitch</a>
+  </nav>
+
+  <footer></footer>
 
   <script>
     const params = new URLSearchParams(location.search);
@@ -164,19 +257,35 @@
     function waLink(msg) { return "https://wa.me/?text=" + encodeURIComponent(msg); }
     function smsLink(msg) { return "sms:&body=" + encodeURIComponent(msg); }
 
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function fmtWhen(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) +
+        ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    }
+
     function confetti() {
-      const colors = ["#7c3aed", "#34d399", "#60a5fa", "#f472b6", "#fbbf24"];
-      for (let i = 0; i < 60; i++) {
+      const petals = ["#d9a394", "#c69079", "#e7c9bd", "#c0a064", "#dcc38a", "#efe3dc"];
+      for (let i = 0; i < 48; i++) {
         const el = document.createElement("div");
-        el.style.cssText = `position:fixed;width:8px;height:8px;left:50%;top:40%;background:${colors[i % colors.length]};border-radius:2px;pointer-events:none;z-index:9999;transition:all 1s ease-out`;
+        const size = 8 + Math.random() * 8;
+        const isGold = i % 4 === 0;
+        el.style.cssText = `position:fixed;width:${isGold ? size * 0.5 : size}px;height:${size}px;left:50%;top:38%;background:${petals[i % petals.length]};border-radius:${isGold ? "1px" : "100% 0 100% 0"};pointer-events:none;z-index:9999;opacity:0.95;box-shadow:0 1px 3px rgba(42,36,32,0.15);transition:all 1.4s cubic-bezier(0.22,1,0.36,1)`;
         document.body.appendChild(el);
         const angle = Math.random() * Math.PI * 2;
-        const dist = 80 + Math.random() * 160;
+        const dist = 70 + Math.random() * 180;
         requestAnimationFrame(() => {
-          el.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist + 100}px) rotate(${Math.random() * 360}deg)`;
+          el.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist + 180}px) rotate(${Math.random() * 540 - 270}deg)`;
           el.style.opacity = "0";
         });
-        setTimeout(() => el.remove(), 1100);
+        setTimeout(() => el.remove(), 1500);
       }
     }
 
@@ -195,34 +304,45 @@
       document.getElementById("pendingTotal").textContent = fmt(sum, invoices[0]?.currency || "GBP");
 
       if (!invoices.length) {
-        document.getElementById("list").innerHTML = '<div class="empty"><p>No invoices yet.</p><p style="margin-top:12px"><a href="/new.html" style="color:#a78bfa;font-weight:600">+ Create first invoice</a></p></div>';
+        document.getElementById("list").innerHTML = '<div class="empty"><p>No invoices yet.</p><p style="margin-top:12px"><a href="/new.html" style="color:var(--rose-deep);font-weight:600;font-family:var(--sans);font-size:0.8rem">+ Create first invoice</a></p></div>';
         return;
       }
 
       document.getElementById("list").innerHTML = invoices.map(inv => {
         const msg = inv.client_message || "";
         const hl = inv.id === highlightId ? " highlight" : "";
+        const isPaid = inv.status === "paid";
         const typePill = `<span class="pill pill-deposit">${inv.invoice_type || "invoice"}</span>`;
-        const statusPill = inv.status === "paid" ? `<span class="pill pill-paid">paid</span>` : "";
-        const actions = inv.status !== "paid" ? `
+        const paidWhen = isPaid ? fmtWhen(inv.updated_at) : "";
+        const payBadge = isPaid
+          ? `<span class="pay-badge paid"><span class="dot"></span>Paid${paidWhen ? " · " + paidWhen : ""}</span>`
+          : `<span class="pay-badge unpaid"><span class="dot"></span>Unpaid</span>`;
+        const actions = !isPaid ? `
           <div class="actions">
             <a class="btn btn-wa" href="${waLink(msg)}" target="_blank" onclick="markSent('${inv.id}')">WhatsApp</a>
             <a class="btn btn-sms" href="${smsLink(msg)}" onclick="markSent('${inv.id}')">SMS</a>
+            <a class="btn btn-sent" href="${inv.gallery_url || '/gallery.html?id=' + inv.id}" target="_blank">Gallery</a>
             <button class="btn-paid" onclick="markPaid('${inv.id}')">Mark paid ✓</button>
-          </div>` : `<div class="meta">Paid ✓ · ${inv.reference}</div>`;
+          </div>` : `
+          <div class="actions">
+            <a class="btn btn-wa" href="${waLink(msg)}" target="_blank">WhatsApp</a>
+            <a class="btn btn-sent" href="${inv.gallery_url || '/gallery.html?id=' + inv.id}" target="_blank">Full gallery</a>
+            <button class="btn-sms" onclick="markUnpaid('${inv.id}')">Mark unpaid</button>
+          </div>`;
 
         return `
           <div class="card status-${inv.status}${hl}" id="inv-${inv.id}">
             <div class="card-header">
-              <span class="client">${inv.client_name}${typePill}${statusPill}</span>
+              <span class="client">${escapeHtml(inv.client_name)}${typePill}</span>
               <span class="amount">${fmt(inv.amount, inv.currency)}</span>
             </div>
+            <div class="pay-row">${payBadge}</div>
             <div class="meta">
-              ${inv.wedding_date ? "Wedding: " + inv.wedding_date + "<br>" : ""}
-              ${inv.package ? inv.package + " · Total " + fmt(inv.total, inv.currency) + "<br>" : ""}
-              ${inv.reference} · ${inv.status}
+              ${inv.wedding_date ? "Wedding: " + escapeHtml(inv.wedding_date) + "<br>" : ""}
+              ${inv.package ? escapeHtml(inv.package) + " · Total " + fmt(inv.total, inv.currency) + "<br>" : ""}
+              ${escapeHtml(inv.reference)} · ${escapeHtml(inv.status)}
             </div>
-            <div class="message">${msg}</div>
+            <div class="message">${escapeHtml(msg)}</div>
             ${actions}
           </div>`;
       }).join("");
@@ -248,6 +368,8 @@
       confetti();
       setStatus(id, "paid");
     }
+
+    function markUnpaid(id) { setStatus(id, "sent"); }
 
     async function load() {
       const res = await fetch("/api/invoices");

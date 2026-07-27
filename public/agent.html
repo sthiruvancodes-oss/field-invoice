@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#faf6f0" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+  <title>AI Agent — Field Invoice</title>
+  <style>
+    h1 { font-family: var(--serif); font-size: 2.2rem; font-weight: 600; margin: 6px 0 4px; line-height: 1.05; }
+    .sub { color: var(--ink-soft); font-size: 0.88rem; margin-bottom: 18px; font-style: italic; }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 50vh;
+      margin-bottom: 16px;
+    }
+    .bubble {
+      max-width: 92%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      animation: riseIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: var(--ivory);
+      border-bottom-right-radius: 5px;
+    }
+    .bubble.agent {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bubble.agent strong { color: var(--rose-deep); font-weight: 600; }
+    .bubble .meta { font-size: 0.7rem; color: var(--ink-faint); margin-top: 8px; }
+    .examples { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .example {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-align: left;
+      font-style: italic;
+      font-family: var(--serif);
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .example:hover { border-color: var(--rose); color: var(--ink); transform: translateY(-1px); }
+    .input-row {
+      position: fixed;
+      bottom: 60px;
+      left: 0;
+      right: 0;
+      padding: 14px 16px 16px;
+      background: rgba(250, 246, 240, 0.92);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      backdrop-filter: saturate(140%) blur(14px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+      z-index: 15;
+    }
+    .input-row textarea {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: var(--ink);
+      font-size: 0.95rem;
+      resize: none;
+      height: 52px;
+      font-family: var(--sans);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-row textarea::placeholder { color: var(--ink-faint); }
+    .input-row textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 3px rgba(176, 130, 111, 0.18); }
+    .input-row button {
+      background: var(--ink);
+      color: var(--ivory);
+      border: none;
+      border-radius: 14px;
+      padding: 0 22px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .input-row button:hover { background: #1d1813; }
+    .mic-btn {
+      flex-shrink: 0;
+      width: 52px;
+      padding: 0 !important;
+      background: var(--surface) !important;
+      color: var(--rose-deep) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .mic-btn svg { display: block; width: 22px; height: 22px; }
+    .mic-btn:hover { border-color: var(--rose) !important; transform: translateY(-1px); }
+    .mic-btn.listening {
+      background: var(--rose) !important;
+      color: #fff !important;
+      border-color: var(--rose) !important;
+      animation: micPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(176, 130, 111, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(176, 130, 111, 0); }
+    }
+    .voice-hint {
+      font-size: 0.7rem;
+      color: var(--ink-faint);
+      text-align: center;
+      margin: -6px 0 14px;
+      font-style: italic;
+    }
+    .result-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .result-actions a {
+      text-align: center;
+      padding: 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .btn-wa { background: var(--wa); color: white; }
+    .btn-gallery { background: var(--cream); color: var(--ink); border: 1px solid var(--line); }
+    .engine-badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      background: var(--rose-tint);
+      color: var(--rose-deep);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <a class="back-btn" href="/">← Invoices</a>
+  </div>
+  <div class="app-brand">Matt Whitmore Photography</div>
+  <h1>AI Invoice Agent 🤖</h1>
+  <p class="sub">Too busy to tap buttons? Just tell the agent what happened — type or speak.</p>
+
+  <div class="examples" id="examples">
+    <button type="button" class="example" data-text="Invoice Sarah & James for the Gold package, wedding 14 Sep 2026, send deposit">
+      "Invoice Sarah & James for the Gold package, wedding 14 Sep 2026, send deposit"
+    </button>
+    <button type="button" class="example" data-text="Bill Emma and Tom Silver package 22 August 2026 deposit please">
+      "Bill Emma and Tom Silver package 22 August 2026 deposit please"
+    </button>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="bubble agent">
+      Hey Matt — paste a WhatsApp summary or tell me who to bill. I'll create the invoice <strong>and</strong> attach a watermarked preview gallery for the client.
+    </div>
+  </div>
+
+  <form class="input-row" id="agentForm">
+    <textarea id="message" placeholder="e.g. Sarah &amp; James booked Gold for Sept 14, send deposit invoice" required></textarea>
+    <button type="button" id="micBtn" class="mic-btn" aria-label="Speak your invoice" title="Speak your invoice"></button>
+    <button type="submit" id="sendBtn">Go</button>
+  </form>
+
+  <nav class="app-nav">
+    <a href="/"><span>📋</span>Invoices</a>
+    <a href="/new.html"><span>➕</span>New</a>
+    <a href="/agent.html" class="active"><span>🤖</span>Agent</a>
+    <a href="/sms.html"><span>💬</span>Text</a>
+    <a href="/pitch.html"><span>🎯</span>Pitch</a>
+  </nav>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const form = document.getElementById("agentForm");
+    const input = document.getElementById("message");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+
+    // ---- Voice prompt (Web Speech API) ----
+    const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg>';
+    const STOP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+
+    micBtn.innerHTML = MIC_SVG;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      let recognition = null;
+      let listening = false;
+      let baseText = "";
+      let gotResult = false;
+
+      const stopUI = () => {
+        listening = false;
+        micBtn.classList.remove("listening");
+        micBtn.innerHTML = MIC_SVG;
+        micBtn.setAttribute("title", "Speak your invoice");
+        micBtn.setAttribute("aria-label", "Speak your invoice");
+      };
+
+      const errorMessage = (code) => {
+        switch (code) {
+          case "not-allowed":
+          case "service-not-allowed":
+            return "I need microphone access to listen. Enable the mic for this site in your browser settings, then tap the mic again.";
+          case "no-speech":
+            return "I didn't catch anything — tap the mic and speak, e.g. \u201cInvoice Sarah & James, Gold package, send deposit.\u201d";
+          case "audio-capture":
+            return "No microphone was found. Plug one in (or use a device with a mic) and try again.";
+          case "network":
+            return "Voice needs a connection to transcribe and it couldn't reach the service. You can type the invoice instead.";
+          default:
+            return "Voice input isn't available here. It works best in Chrome or Safari with mic access — for now you can type the invoice.";
+        }
+      };
+
+      const buildRecognition = () => {
+        const r = new SpeechRec();
+        r.lang = "en-GB";
+        r.interimResults = true;
+        r.continuous = false;
+        r.onstart = () => {
+          listening = true;
+          gotResult = true; // start fired => engine is alive
+          micBtn.classList.add("listening");
+          micBtn.innerHTML = STOP_SVG;
+          micBtn.setAttribute("title", "Stop listening");
+          micBtn.setAttribute("aria-label", "Stop listening");
+        };
+        r.onend = stopUI;
+        r.onerror = (e) => {
+          stopUI();
+          addBubble(errorMessage(e.error), "agent");
+        };
+        r.onresult = (e) => {
+          gotResult = true;
+          let finalText = "";
+          let interim = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalText += t;
+            else interim += t;
+          }
+          if (finalText) baseText = (baseText + " " + finalText).trim();
+          input.value = (baseText + " " + interim).trim();
+        };
+        return r;
+      };
+
+      micBtn.addEventListener("click", () => {
+        if (listening) { try { recognition.stop(); } catch (_) {} return; }
+        baseText = input.value.trim();
+        gotResult = false;
+        recognition = buildRecognition();
+        try {
+          recognition.start();
+        } catch (_) {
+          stopUI();
+          addBubble(errorMessage("default"), "agent");
+          return;
+        }
+        // If nothing responds shortly, the API is present but blocked (e.g. in-app webview).
+        setTimeout(() => {
+          if (!gotResult && !listening) {
+            try { recognition.abort(); } catch (_) {}
+            stopUI();
+            addBubble(errorMessage("default"), "agent");
+          }
+        }, 1200);
+      });
+    } else {
+      micBtn.setAttribute("title", "Voice input isn't supported in this browser");
+      micBtn.setAttribute("aria-label", "Voice input not supported");
+      micBtn.style.opacity = "0.5";
+      micBtn.addEventListener("click", () => {
+        addBubble("Voice input isn't supported in this browser. It works in Chrome or Safari — for now you can type the invoice.", "agent");
+      });
+    }
+
+    function addBubble(text, who, html) {
+      const el = document.createElement("div");
+      el.className = "bubble " + who;
+      el.innerHTML = html || text;
+      chat.appendChild(el);
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".example").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        input.value = btn.dataset.text;
+        input.focus();
+      });
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+
+      addBubble(message, "user");
+      input.value = "";
+      sendBtn.disabled = true;
+      sendBtn.textContent = "…";
+
+      try {
+        const res = await fetch("/api/agent/invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, auto_create: true }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+
+        let html = data.reply;
+        if (data.engine) html += `<span class="engine-badge">${data.engine}</span>`;
+
+        if (data.invoice) {
+          const inv = data.invoice;
+          const msg = encodeURIComponent(inv.client_message);
+          html += `<div class="result-actions">
+            <a class="btn-wa" href="https://wa.me/?text=${msg}" target="_blank">Send WhatsApp to client</a>
+            <a class="btn-gallery" href="${inv.gallery_url}" target="_blank">Open preview gallery</a>
+            <a class="btn-gallery" href="/?new=${inv.id}">View on dashboard</a>
+          </div>`;
+        }
+
+        addBubble("", "agent", html);
+      } catch (err) {
+        addBubble(err.message, "agent");
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Go";
+      }
+    });
+  </script>
+</body>
+</html>

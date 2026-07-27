@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#faf6f0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Your Wedding Gallery — Matt Whitmore Photography</title>
+  <style>
+    :root {
+      --ivory: #faf6f0; --cream: #f5eee4; --blush: #efe3dc; --surface: #ffffff;
+      --ink: #2a2420; --ink-soft: #6f655c; --ink-faint: #9c9087;
+      --line: #e7dccf; --rose: #b0826f; --rose-deep: #9a6b58; --rose-tint: #f3e6df;
+      --sage: #7f8f76; --sage-deep: #6b7a63; --gold: #c0a064;
+      --serif: "Cormorant Garamond", "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--ivory);
+      background-image:
+        radial-gradient(120% 80% at 50% -10%, #fffdf9 0%, rgba(255,253,249,0) 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+
+    .hero {
+      text-align: center;
+      padding: 52px 18px 30px;
+    }
+    .brand {
+      font-size: 0.62rem; color: var(--rose-deep); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.34em;
+    }
+    .hero .flourish {
+      width: 46px; height: 1px; background: var(--rose); margin: 18px auto 16px; opacity: 0.6;
+    }
+    h1 {
+      font-family: var(--serif); font-size: clamp(2.4rem, 8vw, 3.6rem);
+      font-weight: 500; line-height: 1.05; letter-spacing: 0.01em;
+    }
+    .sub {
+      color: var(--ink-soft); font-size: 0.78rem; margin-top: 14px;
+      text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500;
+    }
+
+    .banner {
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin: 8px 0 26px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .banner strong {
+      display: block; font-family: var(--serif); font-size: 1.5rem;
+      font-weight: 600; margin-bottom: 6px;
+    }
+    .banner.locked {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px -30px rgba(42, 36, 32, 0.45);
+      color: var(--ink-soft);
+    }
+    .banner.locked strong { color: var(--ink); }
+    .banner.unlocked {
+      background: linear-gradient(135deg, rgba(127,143,118,0.16), rgba(192,160,100,0.12)), var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+    .banner.unlocked strong { color: var(--sage-deep); }
+    .pay-btn {
+      display: block;
+      margin-top: 16px;
+      background: var(--ink);
+      color: var(--ivory);
+      text-align: center;
+      padding: 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.18s ease;
+    }
+    .pay-btn:hover { background: #1d1813; transform: translateY(-1px); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .photo {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--cream);
+      box-shadow: 0 16px 40px -28px rgba(42, 36, 32, 0.5);
+      animation: fadeIn 0.7s ease both;
+    }
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .grid:not(.locked) .photo:hover img { transform: scale(1.04); }
+    .photo .label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 12px 10px;
+      background: linear-gradient(transparent, rgba(42, 36, 32, 0.7));
+      color: #fff;
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-style: italic;
+      z-index: 2;
+    }
+    /* Locked / watermarked preview state */
+    .locked .photo img { filter: grayscale(0.25) brightness(0.94); }
+    .locked .photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -35deg,
+        rgba(42, 36, 32, 0.04),
+        rgba(42, 36, 32, 0.04) 26px,
+        rgba(255, 255, 255, 0.22) 26px,
+        rgba(255, 255, 255, 0.22) 52px
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+    .locked .photo::before {
+      content: "PREVIEW";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-22deg);
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.28em;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow: 0 2px 12px rgba(42, 36, 32, 0.45);
+      white-space: nowrap;
+    }
+    .locked .photo:nth-child(even)::before { content: "PAY TO UNLOCK"; font-size: 1rem; letter-spacing: 0.2em; }
+
+    .loading { text-align: center; padding: 80px 16px; color: var(--ink-faint); font-family: var(--serif); font-style: italic; font-size: 1.2rem; }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--ink-faint);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="brand">Matt Whitmore Photography</div>
+    <div class="flourish"></div>
+    <h1 id="title">Your wedding preview</h1>
+    <p class="sub" id="subtitle">Loading…</p>
+  </div>
+
+  <div class="wrap">
+    <div id="banner"></div>
+    <div class="grid" id="grid"></div>
+    <div class="footer-note">Captured with love · Matt Whitmore Photography</div>
+  </div>
+
+  <script>
+    const id = new URLSearchParams(location.search).get("id");
+    const grid = document.getElementById("grid");
+    const banner = document.getElementById("banner");
+
+    if (!id) {
+      document.getElementById("subtitle").textContent = "Missing gallery link.";
+    } else {
+      fetch("/api/gallery/" + id)
+        .then((r) => r.json())
+        .then((g) => {
+          if (g.error) throw new Error(g.error);
+
+          document.getElementById("title").textContent = g.client_name + "'s preview";
+          document.getElementById("subtitle").textContent =
+            (g.package ? g.package + " · " : "") + (g.wedding_date || "Wedding photos");
+
+          if (g.unlocked) {
+            banner.innerHTML = `<div class="banner unlocked"><strong>Full gallery unlocked</strong>Thank you for your payment. Every frame is yours — enjoy reliving the day.</div>`;
+            document.body.classList.remove("locked");
+          } else {
+            banner.innerHTML = `<div class="banner locked"><strong>A first look</strong>These are watermarked previews. Settle your ${g.currency === "GBP" ? "£" : ""}${g.amount} invoice to unlock the full high-resolution gallery.<a class="pay-btn" href="${g.payment_url}" target="_blank">Pay invoice &amp; unlock</a></div>`;
+            document.body.classList.add("locked");
+          }
+
+          grid.innerHTML = g.images.map((img) => `
+            <div class="photo">
+              <img src="${img.url}" alt="${img.label}" loading="lazy" />
+              <span class="label">${img.label}</span>
+            </div>
+          `).join("");
+
+          if (!g.unlocked) grid.classList.add("locked");
+        })
+        .catch((err) => {
+          document.getElementById("subtitle").textContent = err.message;
+        });
+    }
+  </script>
+</body>
+</html>

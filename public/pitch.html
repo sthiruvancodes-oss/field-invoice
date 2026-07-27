@@ -3,104 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#faf6f0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>Field Invoice — Pitch</title>
   <style>
+    :root {
+      --ivory: #faf6f0; --cream: #f5eee4; --champagne: #f2e9dd; --surface: #ffffff;
+      --ink: #2a2420; --ink-soft: #6f655c; --ink-faint: #9c9087;
+      --line: #e7dccf; --rose: #b0826f; --rose-deep: #9a6b58; --rose-tint: #f3e6df;
+      --sage: #7f8f76; --gold: #c0a064;
+      --serif: "Cormorant Garamond", "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      line-height: 1.6;
+      font-family: var(--sans);
+      background-color: var(--ivory);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
     section {
       min-height: 100vh;
-      padding: 48px 32px;
+      padding: 64px 32px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
     }
-    section:nth-child(odd) { background: #0f172a; }
-    section:nth-child(even) { background: #1e293b; }
+    section + section { border-top: 1px solid var(--line); }
+    section:nth-child(even) { background: rgba(245, 238, 228, 0.5); }
     .tag {
-      color: #a78bfa;
-      font-size: 0.8rem;
-      font-weight: 700;
+      color: var(--rose-deep);
+      font-size: 0.66rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 12px;
+      letter-spacing: 0.26em;
+      margin-bottom: 18px;
     }
-    h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.15; margin-bottom: 20px; }
-    h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 16px; }
-    p { font-size: 1.15rem; color: #94a3b8; max-width: 640px; }
+    .flourish { width: 44px; height: 1px; background: var(--rose); opacity: 0.6; margin-bottom: 24px; }
+    h1 { font-family: var(--serif); font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 500; line-height: 1.08; margin-bottom: 24px; letter-spacing: 0.005em; }
+    h2 { font-family: var(--serif); font-size: clamp(1.9rem, 4.5vw, 3rem); font-weight: 500; margin-bottom: 18px; line-height: 1.12; }
+    p { font-size: 1.12rem; color: var(--ink-soft); max-width: 640px; }
+    p em { color: var(--ink); font-style: italic; }
     .big-num {
-      font-size: clamp(3rem, 8vw, 5rem);
-      font-weight: 900;
-      background: linear-gradient(135deg, #34d399, #60a5fa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 24px 0;
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 9vw, 6rem);
+      font-weight: 500;
+      color: var(--rose-deep);
+      margin: 28px 0 8px;
+      line-height: 1;
     }
     .compare {
       display: flex;
-      gap: 32px;
-      margin-top: 32px;
+      gap: 20px;
+      margin-top: 36px;
       flex-wrap: wrap;
     }
     .compare div {
-      background: #0f172a;
-      border-radius: 16px;
-      padding: 24px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 26px;
       flex: 1;
       min-width: 200px;
-      border: 1px solid #334155;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px -34px rgba(42, 36, 32, 0.5);
     }
-    .compare .old { opacity: 0.6; text-decoration: line-through; font-size: 1.5rem; }
-    .compare .new { font-size: 2rem; font-weight: 800; color: #34d399; }
-    ul { margin-top: 20px; list-style: none; }
+    .compare div p { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); margin-top: 8px; }
+    .compare .old { font-family: var(--serif); opacity: 0.55; text-decoration: line-through; font-size: 2rem; font-style: italic; }
+    .compare .new { font-family: var(--serif); font-size: 2.4rem; font-weight: 600; color: var(--rose-deep); }
+    ul { margin-top: 24px; list-style: none; }
     ul li {
-      padding: 10px 0;
-      padding-left: 28px;
+      padding: 12px 0;
+      padding-left: 34px;
       position: relative;
-      font-size: 1.05rem;
-      color: #cbd5e1;
+      font-size: 1.08rem;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
     }
-    ul li::before { content: "→"; position: absolute; left: 0; color: #7c3aed; }
+    ul li:last-child { border-bottom: none; }
+    ul li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); font-size: 0.85rem; top: 15px; }
     .cta {
       display: inline-block;
-      margin-top: 28px;
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      color: white;
-      padding: 14px 28px;
-      border-radius: 12px;
+      margin-top: 32px;
+      background: var(--ink);
+      color: var(--ivory);
+      padding: 16px 32px;
+      border-radius: 999px;
       text-decoration: none;
-      font-weight: 700;
-      font-size: 1.05rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, transform 0.18s ease;
     }
-    .nav { position: fixed; bottom: 20px; right: 20px; z-index: 10; }
+    .cta:hover { background: #1d1813; transform: translateY(-1px); }
+    .cta.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); margin-left: 12px; }
+    .nav { position: fixed; bottom: 22px; right: 22px; z-index: 10; }
     .nav a {
-      background: #334155;
-      color: white;
-      padding: 10px 16px;
-      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 11px 18px;
+      border-radius: 999px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       margin-left: 8px;
+      box-shadow: 0 12px 30px -20px rgba(42, 36, 32, 0.5);
     }
   </style>
 </head>
 <body>
   <section>
-    <div class="tag">Hackathon 2026</div>
+    <div class="tag">Matt Whitmore Photography</div>
+    <div class="flourish"></div>
     <h1>Field Invoice</h1>
-    <p>Wedding photographers close deals on WhatsApp mid-shoot — but send invoices days later. We fix that in 30 seconds.</p>
+    <p>Wedding photographers close deals on WhatsApp mid-shoot — but send invoices days later. We turn <em>“yes”</em> into a paid deposit in seconds, without leaving the field.</p>
   </section>
 
   <section>
     <div class="tag">The problem</div>
     <h2>Matt loses money between shots</h2>
-    <p>Matt Whitmore runs a wedding photography business. He's in the field 6 days a week. Clients book via WhatsApp. Invoices wait until he's home — 3+ days later. Deposits slip. Cash flow suffers.</p>
+    <p>Matt Whitmore runs a wedding photography business. He's in the field six days a week. Clients book via WhatsApp. Invoices wait until he's home — three days later. Deposits slip. Cash flow suffers.</p>
     <div class="compare">
       <div><div class="old">3.2 days</div><p>Avg time to send invoice</p></div>
       <div><div class="old">41%</div><p>Deposits paid after 7 days</p></div>
@@ -113,20 +144,22 @@
     <h2>Invoice before the next ceremony</h2>
     <ul>
       <li>Client agrees on WhatsApp → Matt opens Field Invoice on iPhone</li>
-      <li>One tap: package, deposit auto-calculated</li>
+      <li>One tap: package selected, deposit auto-calculated</li>
       <li>Pre-written message + Stripe payment link generated</li>
-      <li>Send WhatsApp to client — done in 28 seconds</li>
+      <li>Send via WhatsApp — done in 28 seconds</li>
     </ul>
     <div class="big-num">28 sec</div>
-    <p>From "yes" to payment link in the client's hands.</p>
+    <p>From <em>“yes”</em> to a payment link in the client's hands.</p>
   </section>
 
   <section>
     <div class="tag">Live demo</div>
     <h2>Watch it happen</h2>
-    <p>Open the app on iPhone. Sarah & James just booked Gold. Create invoice. Send WhatsApp. Mark paid.</p>
-    <a class="cta" href="/new.html">Start live demo →</a>
-    <a class="cta" href="/" style="background:#334155;margin-left:12px">Dashboard</a>
+    <p>Open the app on iPhone. Sarah &amp; James just booked Gold. Create the invoice. Send WhatsApp. Mark it paid — and watch the petals fall.</p>
+    <div>
+      <a class="cta" href="/new.html">Start live demo</a>
+      <a class="cta ghost" href="/">Dashboard</a>
+    </div>
   </section>
 
   <section>

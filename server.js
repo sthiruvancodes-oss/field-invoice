@@ -8,6 +8,9 @@ const {
   makePaymentUrl,
   makeClientMessage,
 } = require("./lib/parser");
+const { getPackages, getPackageById } = require("./lib/packages");
+const { parseAgentMessage, agentReply } = require("./lib/agent");
+const { getPreviewImages, galleryPath, galleryUrl } = require("./lib/gallery");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -45,7 +48,15 @@ function saveInvoice(invoice) {
   return invoice;
 }
 
-function createInvoice(fields, source = "form") {
+function baseUrlFrom(req) {
+  try {
+    return `${req.protocol}://${req.get("host")}`;
+  } catch {
+    return "";
+  }
+}
+
+function createInvoice(fields, source = "form", baseUrl = "") {
   const id = crypto.randomUUID();
   const currency = fields.currency || "GBP";
   const amount = Number(fields.amount);
@@ -68,11 +79,13 @@ function createInvoice(fields, source = "form") {
     status: "draft",
     created_at: new Date().toISOString(),
   };
+  invoice.preview_images = getPreviewImages(id, fields.client_name);
+  invoice.gallery_url = galleryUrl(id, baseUrl);
   invoice.client_message = makeClientMessage(invoice);
   return invoice;
 }
 
-function buildInvoice(text, source = "shortcut") {
+function buildInvoice(text, source = "shortcut", baseUrl = "") {
   const parsed = parseBooking(text);
   return createInvoice(
     {
@@ -85,12 +98,23 @@ function buildInvoice(text, source = "shortcut") {
       currency: parsed.currency,
       invoice_type: parsed.invoice_type,
     },
-    source
+    source,
+    baseUrl
   );
 }
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
+});
+
+app.get("/api/packages", (_req, res) => {
+  res.json(getPackages());
+});
+
+app.get("/api/packages/:id", (req, res) => {
+  const pkg = getPackageById(req.params.id);
+  if (!pkg) return res.status(404).json({ error: "package not found" });
+  res.json(pkg);
 });
 
 app.get("/api/invoices", (_req, res) => {
@@ -116,9 +140,9 @@ app.get("/api/stats", (_req, res) => {
   });
 });
 
-app.post("/api/demo/reset", (_req, res) => {
+app.post("/api/demo/reset", (req, res) => {
   const { seedDemo } = require("./scripts/seed-lib");
-  const invoices = seedDemo();
+  const invoices = seedDemo(baseUrlFrom(req));
   writeInvoices(invoices);
   res.json({ ok: true, count: invoices.length });
 });
@@ -130,8 +154,20 @@ app.get("/api/invoices/:id", (req, res) => {
 });
 
 app.post("/api/invoices", (req, res) => {
-  const { client_name, wedding_date, package: pkg, total, amount, invoice_type, currency } =
-    req.body || {};
+  const {
+    client_name,
+    wedding_date,
+    package: pkg,
+    package_id,
+    total,
+    amount,
+    invoice_type,
+    currency,
+  } = req.body || {};
+
+  const preset = package_id ? getPackageById(package_id) : null;
+  const resolvedTotal = total ?? preset?.price;
+  const resolvedPackage = pkg || preset?.name;
 
   if (!client_name?.trim()) {
     return res.status(400).json({ error: "client_name required" });
@@ -145,14 +181,15 @@ app.post("/api/invoices", (req, res) => {
       {
         client_name,
         wedding_date,
-        package: pkg,
-        total,
+        package: resolvedPackage,
+        total: resolvedTotal,
         amount,
         invoice_type,
-        currency,
-        raw_text: `${client_name} | ${wedding_date || ""} | ${pkg || ""} | ${total || amount} | ${invoice_type} ${amount}`,
+        currency: currency || preset?.currency || "GBP",
+        raw_text: `${client_name} | ${wedding_date || ""} | ${resolvedPackage || ""} | ${resolvedTotal || amount} | ${invoice_type} ${amount}`,
       },
-      "form"
+      "form",
+      baseUrlFrom(req)
     )
   );
 
@@ -165,11 +202,72 @@ function ingestBooking(req, res) {
     return res.status(400).json({ error: "text required" });
   }
 
-  res.status(201).json(saveInvoice(buildInvoice(text, source)));
+  res.status(201).json(saveInvoice(buildInvoice(text, source, baseUrlFrom(req))));
 }
 
 app.post("/api/ingest/booking", auth, ingestBooking);
 app.post("/api/ingest/text", auth, ingestBooking);
+
+app.post("/api/agent/invoice", async (req, res) => {
+  const { message, auto_create = true } = req.body || {};
+  if (!message?.trim()) {
+    return res.status(400).json({ error: "message required" });
+  }
+
+  try {
+    const parsed = await parseAgentMessage(message);
+    let invoice = null;
+
+    if (auto_create && parsed.client_name && parsed.amount) {
+      invoice = saveInvoice(
+        createInvoice(
+          {
+            raw_text: message.trim(),
+            client_name: parsed.client_name,
+            wedding_date: parsed.wedding_date,
+            package: parsed.package,
+            total: parsed.total,
+            amount: parsed.amount,
+            currency: parsed.currency || "GBP",
+            invoice_type: parsed.invoice_type || "deposit",
+          },
+          "agent",
+          baseUrlFrom(req)
+        )
+      );
+    }
+
+    res.json({
+      parsed,
+      invoice,
+      reply: agentReply(parsed, invoice),
+      engine: parsed.engine,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "agent failed" });
+  }
+});
+
+app.get("/api/gallery/:id", (req, res) => {
+  const invoice = readInvoices().find((i) => i.id === req.params.id);
+  if (!invoice) return res.status(404).json({ error: "not found" });
+
+  const { isUnlocked } = require("./lib/gallery");
+  const unlocked = isUnlocked(invoice.status);
+
+  res.json({
+    client_name: invoice.client_name,
+    wedding_date: invoice.wedding_date,
+    package: invoice.package,
+    reference: invoice.reference,
+    amount: invoice.amount,
+    currency: invoice.currency,
+    status: invoice.status,
+    unlocked,
+    payment_url: invoice.payment_url,
+    images: invoice.preview_images || getPreviewImages(invoice.id, invoice.client_name),
+  });
+});
 
 app.patch("/api/invoices/:id", (req, res) => {
   const { status } = req.body || {};
@@ -187,8 +285,24 @@ app.patch("/api/invoices/:id", (req, res) => {
   res.json(list[idx]);
 });
 
-app.listen(PORT, () => {
-  console.log(`Field Invoice running → http://localhost:${PORT}`);
-  console.log(`New invoice form → http://localhost:${PORT}/new.html`);
-  console.log(`Secret for Shortcuts: ${SECRET}`);
-});
+function tryListen(port) {
+  const server = app.listen(port, () => {
+    console.log(`Field Invoice running → http://localhost:${port}`);
+    console.log(`New invoice form → http://localhost:${port}/new.html`);
+    console.log(`AI agent → http://localhost:${port}/agent.html`);
+    console.log(`Pitch deck → http://localhost:${port}/pitch.html`);
+    console.log(`Secret for Shortcuts: ${SECRET}`);
+  });
+
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE" && port < 3010) {
+      console.warn(`Port ${port} is in use — trying ${port + 1}...`);
+      tryListen(port + 1);
+    } else {
+      console.error("Failed to start server:", err.message);
+      process.exit(1);
+    }
+  });
+}
+
+tryListen(Number(PORT));

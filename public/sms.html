@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#faf6f0" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+  <title>Text the Bot — Field Invoice</title>
+  <style>
+    body { padding-top: 0; }
+    .sms-phone {
+      max-width: 100%;
+    }
+    /* Messages-style contact header */
+    .sms-head {
+      position: sticky;
+      top: 0;
+      z-index: 16;
+      margin: 0 -18px 8px;
+      padding: 14px 18px 12px;
+      background: rgba(250, 246, 240, 0.92);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      backdrop-filter: saturate(140%) blur(14px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sms-back { color: var(--ink-soft); text-decoration: none; font-size: 1.3rem; line-height: 1; padding: 4px; }
+    .sms-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .sms-who { flex: 1; min-width: 0; }
+    .sms-name { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; line-height: 1.1; }
+    .sms-num { font-size: 0.66rem; color: var(--ink-faint); letter-spacing: 0.04em; }
+    .sms-tag {
+      font-size: 0.54rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--sage-deep); background: rgba(127,143,118,0.16);
+      padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
+    }
+
+    .thread {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 56vh;
+      padding: 8px 0 12px;
+    }
+    .day-sep {
+      text-align: center; font-size: 0.6rem; color: var(--ink-faint);
+      text-transform: uppercase; letter-spacing: 0.16em; font-weight: 600;
+      margin: 10px 0 6px;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      border-radius: 20px;
+      position: relative;
+      animation: riseIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    .msg.in {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 6px;
+    }
+    .msg.out {
+      align-self: flex-end;
+      background: var(--ink);
+      color: var(--ivory);
+      border-bottom-right-radius: 6px;
+    }
+    .msg.in a { color: var(--rose-deep); font-weight: 600; }
+    .msg.out a { color: #e7c9bd; font-weight: 600; }
+    .msg.grouped-out { border-bottom-right-radius: 20px; }
+    .msg.grouped-in { border-bottom-left-radius: 20px; }
+    .msg-time {
+      display: block;
+      font-size: 0.58rem;
+      letter-spacing: 0.04em;
+      margin-top: 5px;
+      opacity: 0.6;
+    }
+    .msg.out .msg-time { text-align: right; }
+
+    .inv-receipt {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(231, 220, 207, 0.5);
+      display: grid;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+    .inv-receipt .ref { font-weight: 600; letter-spacing: 0.04em; }
+    .inv-receipt .ln { display: flex; justify-content: space-between; gap: 10px; }
+    .inv-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .inv-links a {
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em;
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: var(--cream); color: var(--ink) !important; border: 1px solid var(--line);
+    }
+    .inv-links a.wa { background: var(--wa); color: #fff !important; border-color: transparent; }
+
+    .typing { display: inline-flex; gap: 4px; align-items: center; padding: 14px 16px; }
+    .typing span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint);
+      animation: blink 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+
+    .quick-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+    .chip {
+      font-size: 0.74rem; color: var(--ink-soft); background: var(--surface);
+      border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px;
+      cursor: pointer; font-family: var(--serif); font-style: italic;
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .chip:hover { border-color: var(--rose); color: var(--ink); transform: translateY(-1px); }
+
+    .input-row {
+      position: fixed;
+      bottom: 60px;
+      left: 0; right: 0;
+      padding: 12px 16px 14px;
+      background: rgba(250, 246, 240, 0.92);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      backdrop-filter: saturate(140%) blur(14px);
+      border-top: 1px solid var(--line);
+      display: flex; gap: 10px; align-items: flex-end;
+      z-index: 15;
+    }
+    .input-row textarea {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 12px 16px;
+      color: var(--ink);
+      font-size: 0.95rem;
+      resize: none;
+      height: 46px;
+      max-height: 120px;
+      font-family: var(--sans);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-row textarea::placeholder { color: var(--ink-faint); }
+    .input-row textarea:focus { outline: none; border-color: var(--rose); box-shadow: 0 0 0 3px rgba(176, 130, 111, 0.18); }
+    .send-btn {
+      flex-shrink: 0;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--ivory);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+    }
+    .send-btn:hover { background: #1d1813; transform: translateY(-1px); }
+    .send-btn:disabled { opacity: 0.4; }
+    .send-btn svg { width: 20px; height: 20px; }
+
+    @media (min-width: 640px) {
+      .sms-head { margin-left: -18px; margin-right: -18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sms-phone">
+    <div class="sms-head">
+      <a class="sms-back" href="/" aria-label="Back to invoices">‹</a>
+      <div class="sms-avatar">FI</div>
+      <div class="sms-who">
+        <div class="sms-name">Field Invoice</div>
+        <div class="sms-num">+44 7700 900 123 · bot</div>
+      </div>
+      <span class="sms-tag">SMS</span>
+    </div>
+
+    <div class="quick-chips" id="chips">
+      <button type="button" class="chip" data-text="Invoice Sarah & James, Gold package, 14 Sep 2026, deposit">Sarah &amp; James · Gold · deposit</button>
+      <button type="button" class="chip" data-text="Bill Emma and Tom, Silver package, 22 Aug 2026, deposit">Emma &amp; Tom · Silver</button>
+      <button type="button" class="chip" data-text="Invoice Olivia, Platinum, full payment">Olivia · Platinum · full</button>
+    </div>
+
+    <div class="thread" id="thread">
+      <div class="day-sep">Today</div>
+    </div>
+  </div>
+
+  <form class="input-row" id="smsForm">
+    <textarea id="smsInput" placeholder="Text the bot… e.g. Invoice Priya & Alex, Full Day, deposit" required></textarea>
+    <button type="submit" class="send-btn" id="smsSend" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
+  </form>
+
+  <nav class="app-nav">
+    <a href="/"><span>📋</span>Invoices</a>
+    <a href="/new.html"><span>➕</span>New</a>
+    <a href="/agent.html"><span>🤖</span>Agent</a>
+    <a href="/sms.html" class="active"><span>💬</span>Text</a>
+    <a href="/pitch.html"><span>🎯</span>Pitch</a>
+  </nav>
+
+  <script>
+    const thread = document.getElementById("thread");
+    const form = document.getElementById("smsForm");
+    const input = document.getElementById("smsInput");
+    const sendBtn = document.getElementById("smsSend");
+
+    function now() {
+      return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function addMsg(text, dir, html) {
+      const el = document.createElement("div");
+      el.className = "msg " + (dir === "out" ? "out" : "in");
+      el.innerHTML = (html || escapeHtml(text)) + `<span class="msg-time">${now()}</span>`;
+      thread.appendChild(el);
+      el.scrollIntoView({ behavior: "smooth", block: "end" });
+      return el;
+    }
+
+    function showTyping() {
+      const el = document.createElement("div");
+      el.className = "msg in";
+      el.id = "typing";
+      el.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+      thread.appendChild(el);
+      el.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+    function hideTyping() {
+      const t = document.getElementById("typing");
+      if (t) t.remove();
+    }
+
+    function fmtAmt(n, cur) {
+      const sym = cur === "USD" ? "$" : cur === "EUR" ? "€" : "£";
+      return sym + (Number(n) || 0).toLocaleString();
+    }
+
+    function botReplyHtml(data) {
+      const inv = data.invoice;
+      if (!inv) {
+        // Couldn't create — relay the agent's guidance.
+        return escapeHtml(data.reply || "I couldn't read that — try: \u201CInvoice Sarah & James, Gold package, deposit\u201D");
+      }
+      const waHref = "https://wa.me/?text=" + encodeURIComponent(inv.client_message || "");
+      const smsHref = "sms:&body=" + encodeURIComponent(inv.client_message || "");
+      return (
+        `✅ Invoice created for <strong>${escapeHtml(inv.client_name)}</strong> — it's live on your dashboard.` +
+        `<div class="inv-receipt">` +
+          `<div class="ref">${escapeHtml(inv.reference)}</div>` +
+          `<div class="ln"><span>${escapeHtml(inv.package || "Custom")} · ${escapeHtml(inv.invoice_type || "invoice")}</span><span>${fmtAmt(inv.amount, inv.currency)}</span></div>` +
+          (inv.wedding_date ? `<div class="ln"><span>Wedding</span><span>${escapeHtml(inv.wedding_date)}</span></div>` : "") +
+        `</div>` +
+        `<div class="inv-links">` +
+          `<a class="wa" href="${waHref}" target="_blank" rel="noopener">Send to client</a>` +
+          `<a href="${escapeHtml(inv.gallery_url || ('/gallery.html?id=' + inv.id))}" target="_blank" rel="noopener">Preview gallery</a>` +
+          `<a href="/?new=${encodeURIComponent(inv.id)}">View on dashboard</a>` +
+        `</div>`
+      );
+    }
+
+    async function send(message) {
+      addMsg(message, "out");
+      input.value = "";
+      input.style.height = "46px";
+      sendBtn.disabled = true;
+      showTyping();
+
+      try {
+        const res = await fetch("/api/agent/invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, auto_create: true }),
+        });
+        const data = await res.json();
+        hideTyping();
+        if (!res.ok) throw new Error(data.error || "Something went wrong");
+        addMsg("", "in", botReplyHtml(data));
+      } catch (err) {
+        hideTyping();
+        addMsg("⚠️ " + err.message, "in");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = input.value.trim();
+      if (msg) send(msg);
+    });
+
+    input.addEventListener("input", () => {
+      input.style.height = "46px";
+      input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => { input.value = c.dataset.text; input.focus(); });
+    });
+
+    // Bot greeting
+    setTimeout(() => {
+      addMsg(
+        "",
+        "in",
+        "👋 Hi Matt — text me who to bill and I'll create the invoice + watermarked gallery, and post it to your dashboard.<br><br>Try: <em>\u201CInvoice Sarah & James, Gold package, 14 Sep 2026, deposit\u201D</em>"
+      );
+    }, 350);
+  </script>
+</body>
+</html>
